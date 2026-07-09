@@ -1,59 +1,114 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# CircumCare
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**CircumCare** adalah sistem manajemen klinik sunat (sirkumsisi) berbasis web yang dibangun dengan Laravel 12. Sistem ini mencakup booking online, pembayaran DP via Midtrans Snap, pengingat WhatsApp otomatis, dan dashboard admin yang lengkap.
 
-## About Laravel
+Dikembangkan untuk klinik di Indonesia dengan fitur multi-cabang, multi-dokter, dan berbagai metode tindakan sunat.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Booking Online
+- Pilih cabang, dokter, tanggal & waktu
+- Pilih metode tindakan (treatment method)
+- Validasi kupon diskon
+- Pembayaran DP 30% via Midtrans Snap
+- Cek status booking secara real-time
+- Reschedule dan pembatalan dari dashboard user
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### WhatsApp Notifications (Fonnte)
+- Konfirmasi booking setelah DP dibayar
+- Pengingat H-1 (queue:work + scheduler)
+- Instruksi perawatan pasca-sunat
+- Pengingat pembayaran sisa
 
-## Learning Laravel
+### Admin Dashboard
+- Manajemen janji temu (CRUD, ubah status, reschedule, kirim pengingat)
+- Manajemen pasien
+- Manajemen dokter (multi-cabang via JSON, jadwal kerja, off-day)
+- Manajemen cabang
+- Manajemen metode tindakan
+- Manajemen kupon diskon
+- Manajemen artikel (blog)
+- Manajemen review/testimonial
+- Blokir jadwal dokter
+- Laporan & export CSV
+- Export appointments ke CSV
+- Log aktivitas (audit log)
+- Pengaturan sistem
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### User Dashboard
+- Riwayat janji temu
+- Detail & status booking
+- Pembatalan & reschedule
+- Kirim review
+- Download instruksi perawatan (PDF via Dompdf)
+- Download rekam medis
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Auth
+- Registrasi & login user
+- Forgot/reset password
+- Role: `super_admin`, `admin`, `user`
 
-## Laravel Sponsors
+## Tech Stack
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- **Backend**: Laravel 12, PHP 8.2+
+- **Database**: MySQL, queue & cache via database driver
+- **Frontend**: Tailwind CSS 4, Alpine.js 3, Vite
+- **Payment**: Midtrans Snap (DP 30%)
+- **WhatsApp**: Fonnte API
+- **PDF**: barryvdh/laravel-dompdf
+- **Testing**: PHPUnit 11.x (SQLite :memory:)
 
-### Premium Partners
+## Struktur Database
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+- `branches` — cabang klinik (JSON `open_days`)
+- `doctors` — dokter (JSON `branch_ids`, `work_days`, `work_start/end`)
+- `patients` — data pasien
+- `appointments` — janji temu dengan kode unik `CC-YYYYMMDD-NNNN`, status: `pending|confirmed|in_progress|done|cancelled`
+- `payments` — transaksi Midtrans (menyimpan `midtrans_response` JSON)
+- `treatment_methods` — metode tindakan (sekarang dari DB, tidak hardcoded)
+- `reviews` — testimonial pasien
+- `coupons` — kode diskon
+- `articles` — blog/artikel
+- `doctor_off_days` — hari libur dokter
+- `audit_logs` — log aktivitas admin
+- `settings` — pengaturan sistem key-value
 
-## Contributing
+## Quick Start
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+composer setup          # Install dependencies, copy .env, generate key, migrate, build assets
+composer dev            # Serve, queue:listen, schedule:work, pail logs, Vite HMR
+npm run build           # Build assets for production
+```
 
-## Code of Conduct
+## Testing
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+composer test           # config:clear + artisan test
+```
 
-## Security Vulnerabilities
+## Commands
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Command | Deskripsi |
+|---|---|
+| `composer setup` | Instalasi pertama (composer install, .env, key generate, migrate, npm, build) |
+| `composer dev` | Jalankan 5 proses: serve, queue, scheduler, pail, Vite HMR |
+| `npm run dev` | Vite dev server saja |
+| `npm run build` | Build assets produksi |
+| `php artisan appointments:send-reminders` | Kirim pengingat WhatsApp H-1 (dijadwalkan setiap 00:00 Asia/Jakarta) |
+
+## Booking Flow
+
+1. Landing page → pilih cabang
+2. Pilih dokter tersedia
+3. Pilih tanggal & slot waktu
+4. Pilih metode tindakan
+5. Isi data pasien
+6. Konfirmasi & bayar DP 30% via Midtrans Snap
+7. Webhook Midtrans memproses notifikasi
+8. Status dicek via polling `GET /booking/{code}/check-status`
+9. Admin dapat ubah status, kirim pengingat, kelola pembayaran sisa
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT
